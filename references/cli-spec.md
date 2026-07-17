@@ -34,6 +34,7 @@ bash "$SCRIPT_PATH" [options]
 | `--project-root` | path | auto | Repository/workspace root. **Auto:** `git rev-parse --show-toplevel` when inside a git work tree, else current working directory (`PWD`). |
 | `--no-copy` | flag | off | Only resolve and print metadata; do not write a copy under the workspace. |
 | `--skip-skill-trace` | flag | off | Take the **newest** candidate `*.jsonl` only. Default behavior walks candidates **newest first** and picks the first file whose contents match a **skill trace** (see §5.1). |
+| `--anonymize` | flag | off | Write a pseudonymized `.anonymized.jsonl` export instead of a raw copy. |
 ## 5. I/O contract
 
 ### 5.1 Skill trace (default)
@@ -88,6 +89,7 @@ With **`--skip-skill-trace`**, the first candidate (newest) is used and stdout i
 
 - **Non-destructive source:** never modifies files under tool home dirs; only reads.
 - **Writes:** only under `.ai-session-logs` in the project root. `mkdir -p` as needed.
+- **Anonymized exports:** `--anonymize` reads the source and writes only the sanitized result. It consistently aliases emails, home-directory user names, IP addresses, and URL hosts within one file, and redacts likely credentials and JSON keys such as `token`, `authorization`, and `password`. It does not persist the alias mapping.
 - **No prompts** in v1 (`--no-input` not required yet; reserved for future interactive disambiguation).
 
 ## 9. Shell completion

@@ -19,6 +19,24 @@ run_codex_fixture_tests() {
     pass "codex --tool with session index match"
   )
 
+  # --- Anonymized copy writes no raw workspace export ---
+  mkdir -p "$TMP/h4/.codex/sessions"
+  echo '{"role":"user","note":"session-transcript email sam@example.com token ghp_abcdefghijklmnopqrstuvwxyz1234567890"}' >"$TMP/h4/.codex/sessions/rollout-anonymize.jsonl"
+  mkdir -p "$TMP/proj4"
+  git -C "$TMP/proj4" init -q
+  (
+    export HOME="$TMP/h4"
+    unset CODEX_THREAD_ID || true
+    out="$(bash "$SCRIPT" --project-root="$TMP/proj4" --tool codex --anonymize 2>/dev/null)"
+    dest="$(echo "$out" | sed -n 's/^DEST=//p')"
+    [[ "$dest" == *.anonymized.jsonl ]] || err "anonymize export: expected anonymized destination"
+    [[ -f "$dest" ]] || err "anonymize export: destination does not exist"
+    grep -q '<EMAIL_1>' "$dest" || err "anonymize export: email remains identifiable"
+    grep -q '<SECRET_1>' "$dest" || err "anonymize export: token was not redacted"
+    grep -q 'ghp_abcdefghijklmnopqrstuvwxyz1234567890' "$dest" && err "anonymize export: raw token remains"
+    pass "--anonymize writes a sanitized workspace export"
+  )
+
   # --- Codex ignores CODEX_THREAD_ID without skill trace ---
   mkdir -p "$TMP/h1b/.codex/sessions/2026/01/01"
   echo '{"role":"user","note":"no trace here"}' >"$TMP/h1b/.codex/sessions/2026/01/01/rollout-abc-activethread.jsonl"

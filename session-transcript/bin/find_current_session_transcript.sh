@@ -4,12 +4,13 @@
 
 set -euo pipefail
 
-VERSION="0.1.8"
+VERSION="0.2.0"
 
 FORCE_TOOL=""
 PROJECT_ROOT_OVERRIDE=""
 NO_COPY=0
 SKIP_SKILL_TRACE=0
+ANONYMIZE=0
 
 TOOL=""
 SOURCE=""
@@ -34,6 +35,7 @@ Options:
       --no-copy           Only resolve; do not copy
       --skip-skill-trace  Pick newest jsonl only; do not require transcript text
                           matching this skill (see docs/cli-spec.md)
+      --anonymize         Write a pseudonymized export instead of a raw copy
 EOF
 }
 
@@ -96,6 +98,7 @@ while [[ $# -gt 0 ]]; do
       ;;
     --no-copy) NO_COPY=1 ;;
     --skip-skill-trace) SKIP_SKILL_TRACE=1 ;;
+    --anonymize) ANONYMIZE=1 ;;
     *)
       printf 'ERROR: Unknown option: %s (try --help)\n' "$1" >&2
       exit 2
@@ -129,8 +132,14 @@ pick_forced
 DEST=""
 if [[ "$NO_COPY" -eq 0 ]]; then
   mkdir -p "$OUT_DIR"
-  DEST="$(compute_dest_path "$SOURCE" "$OUT_DIR")"
-  cp -p "$SOURCE" "$DEST"
+  if [[ "$ANONYMIZE" -eq 1 ]]; then
+    DEST="$(compute_dest_path "$SOURCE" "$OUT_DIR" ".anonymized")"
+    bash "$SCRIPT_DIR/anonymize_session_transcript.sh" "$SOURCE" --output "$DEST" >&2
+    REASON="$REASON (pseudonymized export)"
+  else
+    DEST="$(compute_dest_path "$SOURCE" "$OUT_DIR")"
+    cp -p "$SOURCE" "$DEST"
+  fi
 else
   REASON="$REASON (--no-copy)"
 fi

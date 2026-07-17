@@ -42,6 +42,21 @@ bash "$SCRIPT_PATH" --tool codex
 
 Default behavior: resolve the best transcript, **copy** it to `<project-root>/.ai-session-logs/`, print `TOOL=`, `SOURCE=`, `CONFIDENCE=`, `REASON=`, `PROJECT_ROOT=`, `SKILL_TRACE=`, `DEST=` to stdout.
 
+### Shareable exports
+
+Use `--anonymize` to write a pseudonymized copy instead of a raw export. The source transcript is never modified and no raw copy is written to the workspace. Within one export it replaces emails, user names in home paths, IPs, and URL hosts with stable aliases; it redacts secret-like values and secret-bearing JSON fields. Review the generated file before sharing because free-form text can contain identifiers that are not machine-detectable.
+
+```bash
+bash "$SCRIPT_PATH" --tool codex --anonymize
+```
+
+For an existing export, use the standalone sanitizer. `--dry-run` prints detected replacement counts without writing a file.
+
+```bash
+bash "$(dirname "$SCRIPT_PATH")/anonymize_session_transcript.sh" .ai-session-logs/session.jsonl --dry-run
+bash "$(dirname "$SCRIPT_PATH")/anonymize_session_transcript.sh" .ai-session-logs/session.jsonl
+```
+
 Replace `codex` with the actual tool the user confirmed.
 
 ## After you run it
@@ -83,6 +98,7 @@ If the resolved file does **not** contain the current user-message text you chec
 | `--tool=NAME` | Required. Use `codex`, `cursor`, `claude`, or `copilot`. |
 | `--no-copy` | Print metadata only; do not write into `.ai-session-logs/`. |
 | `--skip-skill-trace` | Use the newest transcript file even if it lacks the skill trace (see [docs/cli-spec.md](docs/cli-spec.md) §5.1). |
+| `--anonymize` | Write a pseudonymized export rather than a raw copy. |
 | `--project-root=DIR` | Override git / `PWD` root used for slug + export path. |
 
 Full contract: [docs/cli-spec.md](docs/cli-spec.md). On-disk layout: [docs/paths.md](docs/paths.md).
