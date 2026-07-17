@@ -2,6 +2,8 @@
 
 Agent skill that finds **current session** `*.jsonl` transcripts for **Codex**, **Cursor**, **Claude Code**, and **GitHub Copilot**, then **copies exports** into your **repository/workspace root** under `.ai-session-logs/` (not your Unix home directory).
 
+For logs intended for sharing, pass `--anonymize` to create a pseudonymized export instead of a raw copy. It aliases direct identifiers consistently within that file and redacts likely credentials; review the result before sharing.
+
 ## How to use this skill
 
 Ask your agent to use the **session-transcript** skill when you want to **locate**, **export**, or **archive** the active session log. The agent should first confirm which client/tool is in use, then resolve the bundled Bash script from the workspace root: use `session-transcript/bin/find_current_session_transcript.sh` in this repository, `.agent/skills/session-transcript/bin/find_current_session_transcript.sh` in installed agent-skill projects, and `skills/session-transcript/bin/find_current_session_transcript.sh` as a fallback for older layouts.

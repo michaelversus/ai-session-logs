@@ -16,12 +16,14 @@ TMP="$(mktemp -d)"
 
 . "$ROOT/tests/lib/fixtures_common.sh"
 . "$ROOT/tests/cases/cli_fixtures.sh"
+. "$ROOT/tests/cases/anonymize_fixtures.sh"
 . "$ROOT/tests/cases/codex_fixtures.sh"
 . "$ROOT/tests/cases/cursor_fixtures.sh"
 . "$ROOT/tests/cases/claude_fixtures.sh"
 . "$ROOT/tests/cases/copilot_fixtures.sh"
 
 run_cli_fixture_tests
+run_anonymize_fixture_tests
 run_codex_fixture_tests
 run_cursor_fixture_tests
 run_claude_fixture_tests

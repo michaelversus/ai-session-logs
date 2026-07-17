@@ -79,12 +79,18 @@ select_jsonl_with_skill_trace_from_stream() {
 }
 
 compute_dest_path() {
-  local src="$1" dest_dir="$2"
-  local base dest
+  local src="$1" dest_dir="$2" label="${3:-}"
+  local base stem extension dest
   base="$(basename "$src")"
-  dest="$dest_dir/$base"
+  stem="${base%.jsonl}"
+  extension=".jsonl"
+  if [[ "$stem" == "$base" ]]; then
+    stem="$base"
+    extension=""
+  fi
+  dest="$dest_dir/$stem$label$extension"
   if [[ -e "$dest" ]]; then
-    dest="$dest_dir/${base%.jsonl}-$(date +%Y%m%d%H%M%S).jsonl"
+    dest="$dest_dir/$stem$label-$(date +%Y%m%d%H%M%S)$extension"
   fi
   printf '%s' "$dest"
 }
